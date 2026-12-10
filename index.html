@@ -1,0 +1,348 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <meta name="theme-color" content="#f7d9e8">
+    <meta name="description" content="A personal task and deadline manager. Plan, do, and achieve.">
+
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+    <title>NICA EMMA'S PERSONAL TASK AND DEADLINE MANAGER</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        #installAppBtn 
+            display: none !important;
+        }
+
+        #installAppBtn {
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 640px) {
+            .top-actions {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                flex-wrap: wrap;
+            }
+
+            #installAppBtn {
+                font-size: 0.82rem;
+                padding: 9px 12px;
+            }
+
+            input, select, textarea, button {
+                max-width: 100%;
+            }
+
+            body {
+                padding-bottom: env(safe-area-inset-bottom);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Cute Decorations -->
+<div class="decoration flower1">🌸</div>
+<div class="decoration flower2">🌷</div>
+<div class="decoration sparkle1">✨</div>
+<div class="decoration sparkle2">♡</div>
+
+<div class="app-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo">
+            <span>🌷</span>
+            <div>
+                <h2>NICA'S PERSONAL TASK MANAGER</h2>
+                <small>Plan • Do • Achieve</small>
+            </div>
+        </div>
+
+        <p class="menu-label">MENU</p>
+        <button class="nav-btn active" data-filter="all">🏠 Dashboard</button>
+        <button class="nav-btn" data-filter="pending">📝 Pending Tasks</button>
+        <button class="nav-btn" data-filter="overdue">⏰ Overdue Tasks</button>
+        <button class="nav-btn" data-filter="completed">✅ Completed Tasks</button>
+
+        <p class="menu-label">CATEGORIES</p>
+        <button class="nav-btn" data-category="School">📚 School</button>
+        <button class="nav-btn" data-category="Personal">💜 Personal</button>
+        <button class="nav-btn" data-category="Work">💼 Work</button>
+        <button class="nav-btn" data-category="Others">✨ Others</button>
+
+        <div class="sidebar-bottom">
+            <div class="quote-card">
+                <h3>🌸 Keep It Up!</h3>
+                <p>Little progress is still progress.</p>
+            </div>
+
+            <button class="nav-btn" id="historyNav">📖 Task History</button>
+            <button class="nav-btn" id="analyticsNav">📊 Analytics</button>
+        </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <p class="greeting">DONT PROCRASTINATE!</p>
+                <h1>My Workspace 🐰</h1>
+                <p class="subtitle">Organize your tasks and make every day count.</p>
+            </div>
+
+            <div class="top-actions">
+                <button class="export-btn" id="installAppBtn" type="button">
+                    ⬇ Install App
+                </button>
+
+                <button class="icon-btn" id="notificationBtn" type="button" aria-label="Notifications">
+                    🔔
+                </button>
+
+                <div class="profile">🐰</div>
+            </div>
+        </header>
+
+        <!-- Welcome -->
+        <section class="welcome-card">
+            <div>
+                <span>A LITTLE SPACE FOR BIG DREAMS ♡</span>
+                <h2>You've got this!</h2>
+                <p>One task at a time. One step closer to your dreams.</p>
+            </div>
+            <div class="bunny">🐰</div>
+        </section>
+
+        <div class="date-banner">
+            <p>📅 TODAY IS</p>
+            <h2 id="currentDate"></h2>
+            <span>Make today a little more productive!</span>
+        </div>
+        <!-- Statistics -->
+        <section class="stats-grid">
+            <div class="stat-card purple">
+                <span>📋</span>
+                <p>Total Tasks</p>
+                <h2 id="totalCount">0</h2>
+            </div>
+
+            <div class="stat-card pink">
+                <span>⏳</span>
+                <p>Pending</p>
+                <h2 id="pendingCount">0</h2>
+            </div>
+
+            <div class="stat-card orange">
+                <span>⏰</span>
+                <p>Overdue</p>
+                <h2 id="overdueCount">0</h2>
+            </div>
+
+            <div class="stat-card green">
+                <span>🌟</span>
+                <p>Completed</p>
+                <h2 id="completedCount">0</h2>
+            </div>
+        </section>
+
+        <!-- Progress -->
+        <section class="progress-card">
+            <div class="progress-heading">
+                <div>
+                    <h3>🌷 Your Progress</h3>
+                    <p>Every completed task is a small victory.</p>
+                </div>
+
+                <h2 id="progressPercent">0%</h2>
+            </div>
+
+            <div class="progress-track">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+        </section>
+
+        <!-- Task Form -->
+        <section class="task-form-card" id="taskFormSection">
+            <h2 id="formTitle">✨ Create a New Task</h2>
+            <p class="subtitle">Write down what you need to accomplish.</p>
+
+            <form id="taskForm">
+                <input type="hidden" id="editId">
+
+                <label for="taskTitle">Task Title *</label>
+                <input id="taskTitle" type="text"
+                    placeholder="e.g. Finish my school project"
+                    required maxlength="100">
+
+                <label for="taskDescription">Description</label>
+                <textarea id="taskDescription"
+                    placeholder="Add some details..."></textarea>
+
+                <div class="form-row">
+                    <div>
+                        <label for="taskDate">Due Date *</label>
+                        <input id="taskDate" type="datetime-local" required>
+                    </div>
+
+                    <div>
+                        <label for="taskPriority">Priority</label>
+                        <select id="taskPriority">
+                            <option value="Low">🟢 Low</option>
+                            <option value="Medium" selected>🟡 Medium</option>
+                            <option value="High">🔴 High</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div>
+                        <label for="taskCategory">Category</label>
+                        <select id="taskCategory">
+                            <option value="School">📚 School</option>
+                            <option value="Personal">💜 Personal</option>
+                            <option value="Work">💼 Work</option>
+                            <option value="Others">✨ Others</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="taskRepeat">Repeat</label>
+                        <select id="taskRepeat">
+                            <option value="none">No Repeat</option>
+                            <option value="daily">Daily</option>
+                            <option value="weekly">Weekly</option>
+                            <option value="monthly">Monthly</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div>
+                        <label for="taskReminder">Reminder</label>
+                        <select id="taskReminder">
+                            <option value="-1">No Reminder</option>
+                            <option value="0">At due time</option>
+                            <option value="5">5 minutes before</option>
+                            <option value="15">15 minutes before</option>
+                            <option value="30">30 minutes before</option>
+                            <option value="60">1 hour before</option>
+                            <option value="1440">1 day before</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-buttons">
+                    <button type="submit" class="primary-btn" id="submitBtn">
+                        Add Task 💜
+                    </button>
+
+                    <button type="button" class="cancel-btn" id="cancelEdit" hidden>
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Task List -->
+        <section class="tasks-section">
+            <div class="section-heading">
+                <div>
+                    <h2 id="listTitle">📝 My Tasks</h2>
+                    <p class="subtitle">Stay organized, one task at a time.</p>
+                </div>
+
+                <button class="export-btn" id="exportBtn">
+                    📅 Export Calendar
+                </button>
+            </div>
+
+            <div class="toolbar">
+                <input type="search" id="searchInput"
+                    placeholder="🔍 Search tasks...">
+
+                <select id="filterCategory">
+                    <option value="all">All Categories</option>
+                    <option value="School">School</option>
+                    <option value="Personal">Personal</option>
+                    <option value="Work">Work</option>
+                    <option value="Others">Others</option>
+                </select>
+
+                <select id="sortTasks">
+                    <option value="date">Sort: Due Date</option>
+                    <option value="priority">Sort: Priority</option>
+                    <option value="newest">Sort: Newest</option>
+                    <option value="alphabetical">Sort: A-Z</option>
+                </select>
+            </div>
+
+            <div id="taskList" class="task-list"></div>
+        </section>
+
+        <!-- History -->
+        <section id="historySection" hidden>
+            <h2>📖 Task History</h2>
+            <button class="cancel-btn" id="clearHistory">Clear History</button>
+            <div id="historyList"></div>
+        </section>
+
+        <!-- Analytics -->
+        <section id="analyticsSection" hidden>
+            <h2>📊 Productivity Analytics</h2>
+
+            <div class="analytics-grid">
+                <div class="analytics-card">
+                    <span>🏆</span>
+                    <p>Completion Rate</p>
+                    <h2 id="analyticsRate">0%</h2>
+                </div>
+
+                <div class="analytics-card">
+                    <span>🎉</span>
+                    <p>Tasks Finished</p>
+                    <h2 id="analyticsDone">0</h2>
+                </div>
+
+                <div class="analytics-card">
+                    <span>📌</span>
+                    <p>Still Pending</p>
+                    <h2 id="analyticsPending">0</h2>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h3>📈 Task Overview</h3>
+                <div id="analyticsBars"></div>
+            </div>
+        </section>
+
+        <footer>
+            The secret of getting ahead is getting started💜
+        </footer>
+
+    </main>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="script.js"></script>
+<script src="pwa.js"></script>
+
+</body>
+</html>
